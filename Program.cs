@@ -17,9 +17,9 @@ namespace Pharmacy_Storage_management
         private string name;
         private string category;
         private decimal price;
-        private DateOnly expiryDate;
+        private DateOnly expiryDate;   // DateOnly == variable type for dateonly without time
         private string companyname;
-        public Medicine(string name, string category, decimal price, DateOnly expiryDate, string companyname)
+        public Medicine(string name, string category, decimal price, DateOnly expiryDate, string companyname) //param  const to enter data to class
         {
             this.id = nextId++;
             this.name = name;
@@ -27,7 +27,7 @@ namespace Pharmacy_Storage_management
             this.price = price;
             this.expiryDate = expiryDate;
             this.companyname = companyname;
-        }
+        } 
         // Getters and Setters
         public int GetId() { return id; }
         public void SetId(int id) { this.id = id; }
@@ -41,15 +41,15 @@ namespace Pharmacy_Storage_management
         public void SetExpiryDate(DateOnly expiryDate) { this.expiryDate = expiryDate; }
         public string Getcompanyname() { return companyname; }
         public void Setcompanyname(string companyname) { this.companyname = companyname; }
-        public bool IsExpired()
+        public bool IsExpired()  // true == expired && false == valid
         {
-            return expiryDate < DateOnly.FromDateTime(DateTime.Today);
+            return expiryDate < DateOnly.FromDateTime(DateTime.Today); //DateTime.Today >>> date of today  && DateOnly.FromDateTime() >>> make date without time
         }
         public virtual void DisplayInfo()
         {
             Console.WriteLine("ID: " + id + " | Name: " + name + " | Category: " + category);
             Console.WriteLine("Price: " + price);
-            Console.WriteLine("Expiry Date: " + expiryDate.ToShortDateString());
+            Console.WriteLine("Expiry Date: " + expiryDate.ToShortDateString()); // ToShortDateString() >>> change date to string 
             Console.WriteLine("Company name is " + companyname);
         }
         public override string ToString()
@@ -57,28 +57,25 @@ namespace Pharmacy_Storage_management
             return $"ID: {id} | Name: {name} | Category: {category}";
         }
     }
-    // Subclass 1 
-    public class PrescriptionMedicine : Medicine
+    public class PrescriptionMedicine : Medicine // Doctor's note required
     {
 
         public PrescriptionMedicine(string name, string category, decimal price, DateOnly expiryDate, string companyname)
-            : base(name, category, price, expiryDate, companyname)
+            : base(name, category, price, expiryDate, companyname) // send to parent (Medicine)
         {
         }
         public override void DisplayInfo()
         {
-            base.DisplayInfo();
+            base.DisplayInfo();  // compile parent func first then ths child one
             Console.WriteLine("Type: Prescription Medicine | Doctor's note required");
         }
     }
-
-    // Subclass 2
     public class OTCMedicine : Medicine
     {
-        private bool requiresAgeCheck;
+        private bool requiresAgeCheck; 
 
         public OTCMedicine(string name, string category, decimal price, DateOnly expiryDate, string companyname, bool requiresAgeCheck)
-            : base(name, category, price, expiryDate, companyname)
+            : base(name, category, price, expiryDate, companyname) // send to parent (Medicine)
         {
             this.requiresAgeCheck = requiresAgeCheck;
         }
@@ -89,22 +86,23 @@ namespace Pharmacy_Storage_management
 
         public override void DisplayInfo()
         {
-            base.DisplayInfo();
+            base.DisplayInfo(); // compile parent func first then ths child one
             Console.WriteLine("Type: OTC Medicine | Age Check Required: " + requiresAgeCheck);
         }
     }
-    public class StockRecord
+    public class StockRecord // Current stock
     {
-        private Medicine medicine;
+        private Medicine medicine; // create object from class (Medicine)
         private int quantity;
         private int minThreshold;
 
-        public StockRecord(Medicine medicine, int quantity, int minThreshold)
+        public StockRecord(Medicine medicine, int quantity, int minThreshold) // param.  const.
         {
             this.medicine = medicine;
             this.quantity = quantity;
-            this.minThreshold = minThreshold;
+            this.minThreshold = minThreshold; // min quantity must be in stock
         }
+        // getter setter
         public Medicine GetMedicine() { return medicine; }
         public void SetMedicine(Medicine medicine) { this.medicine = medicine; }
         public int GetQuantity() { return quantity; }
@@ -112,7 +110,7 @@ namespace Pharmacy_Storage_management
         public int GetMinThreshold() { return minThreshold; }
         public void SetMinThreshold(int minThreshold) { this.minThreshold = minThreshold; }
 
-        public bool IsLowStock()
+        public bool IsLowStock() // true == short 
         {
             return quantity <= minThreshold;
         }
@@ -138,7 +136,7 @@ namespace Pharmacy_Storage_management
             supplierId = nextId++;
         }
 
-        public Supplier(string companyName, string contactPerson, string phoneNumber, string email, string address) // parametrized cons. == 
+        public Supplier(string companyName, string contactPerson, string phoneNumber, string email, string address) // parametrized cons. 
         {
             supplierId = nextId++;
 
@@ -236,9 +234,9 @@ namespace Pharmacy_Storage_management
                    $"Email: {GetEmail()} | Address: {GetAddress()}";
         }
     }
-    public class Record
+    public class Record // Transaction history
     {
-        private Medicine medicine;
+        private Medicine medicine; // create object from class (Medicine)
         private int quantity;
         private DateOnly date;
         public Record(Medicine medicine, int quantity, DateOnly date)
@@ -261,18 +259,19 @@ namespace Pharmacy_Storage_management
     public class Supplier_Record
     {
         private Supplier supplier;
-        private List<Record> transactions;
-        public Supplier_Record(Supplier supplier, List<Record> transactions)
+        private List<Record> transactions; // its size is changable 
+        public Supplier_Record(Supplier supplier, List<Record> transactions) // param. const.
         {
             this.supplier = supplier;
             this.transactions = transactions;
         }
+        // getter setter
         public Supplier GetSupplier() { return supplier; }
         public void SetSupplier(Supplier supplier) { this.supplier = supplier; }
-        public void AddTransaction(Record transaction) { transactions.Add(transaction); }
+        public void AddTransaction(Record transaction) { transactions.Add(transaction); } // add one tran. to tran. list 
         public Medicine GetMedicine()
         {
-            if (transactions.Count > 0)
+            if (transactions.Count > 0) // return med. related to trans.
             {
                 foreach (Record transaction in transactions)
                 {
@@ -281,7 +280,7 @@ namespace Pharmacy_Storage_management
             }
             return null;
         }
-        public void DisplayTransactions()
+        public void DisplayTransactions() // print all trans.
         {
             Console.WriteLine($"Transactions for Supplier: {supplier.GetCompanyName()}");
             foreach (Record transaction in transactions)
@@ -292,7 +291,7 @@ namespace Pharmacy_Storage_management
     }
     class Program
     {
-        public static void RemoveMedicine(Medicine medicine)
+        public static void RemoveMedicine(Medicine medicine) // remove medicine and its stored data
         {
             medicines.Remove(medicine);
             stockRecords.RemoveAll(sr => sr.GetMedicine() == medicine);
@@ -300,7 +299,7 @@ namespace Pharmacy_Storage_management
             supplierRecords.RemoveAll(sr => sr.GetMedicine() == medicine);
 
         }
-        public static Supplier AddnewSupplier(string companyName)
+        public static Supplier AddnewSupplier(string companyName) // add new supplier 
         {
             Console.WriteLine($"Adding a new supplier: {companyName}");
             Console.Write("Enter contact person: ");
@@ -311,9 +310,9 @@ namespace Pharmacy_Storage_management
             string email = Console.ReadLine();
             Console.Write("Enter address: ");
             string address = Console.ReadLine();
-            Supplier newSupplier = new Supplier(companyName, contactPerson, phoneNumber, email, address);
-            suppliers.Add(newSupplier);
-            return newSupplier;
+            Supplier newSupplier = new Supplier(companyName, contactPerson, phoneNumber, email, address); // create ob from class (supplier)
+            suppliers.Add(newSupplier); // add new one to suppliers list
+            return newSupplier;// return supplier to function that ask to create it 
         }
         public static string SelectCategory()
         {
@@ -326,7 +325,7 @@ namespace Pharmacy_Storage_management
             Console.WriteLine("--------------------------");
             Console.WriteLine("Or Type a new category name to add it to the list.");
             Console.Write("> ");
-            string newCategoryChoice = Console.ReadLine();
+            string newCategoryChoice = Console.ReadLine(); // create new category 
             if (int.TryParse(newCategoryChoice, out int newCategoryIndex) && newCategoryIndex >= 1 && newCategoryIndex <= categories.Count)
             {
                 return categories[newCategoryIndex - 1];
@@ -348,21 +347,21 @@ namespace Pharmacy_Storage_management
             Console.WriteLine("--------------------------");
             Console.WriteLine("Or Type a new supplier name to add it to the list.");
             Console.Write("> ");
-            string newSupplierChoice = Console.ReadLine();
+            string newSupplierChoice = Console.ReadLine(); // create new supplier
             if (int.TryParse(newSupplierChoice, out int newSupplierIndex) && newSupplierIndex >= 1 && newSupplierIndex <= suppliers.Count)
             {
                 return suppliers[newSupplierIndex - 1];
             }
             else
             {
-                Console.Clear();
+                Console.Clear(); // clear console page 
                 return AddnewSupplier(newSupplierChoice);
             }
         }
         internal static List<string> usernames = new List<string> { "admin","Ibrahim", "Ibram", "Ahmed", "Ahmed" };
         internal static List<string> passwords = new List<string> { "00000","a0b1c2", "12345", "00000","32007" };
         public static List<string> categories = new List<string> { "Pills", "Cream", "Gel" };
-        internal static List<Supplier> suppliers = new List<Supplier>
+        internal static List<Supplier> suppliers = new List<Supplier> // create list"like array " from class (Supplier) 
         {
             new Supplier("Eva","Ahmed","01112566544","Ahmed.1998@gmail.com","Mansoura")
         };
@@ -378,13 +377,13 @@ namespace Pharmacy_Storage_management
             new StockRecord(medicines[1],5,10),
             new StockRecord(medicines[2],100,20)
         };
-        //this list will store the records of transactions with suppliers
-        internal static List<Supplier_Record> supplierRecords = new List<Supplier_Record>
+        
+        internal static List<Supplier_Record> supplierRecords = new List<Supplier_Record> //this list will store the records of transactions with suppliers
         {
             new Supplier_Record(suppliers[0], new List<Record>{new Record(medicines[0], 10, new DateOnly(2023,12,31))})
         };
-        //this list will store records of sales transactions with customers
-        internal static List<Record> sales = new List<Record>
+        
+        internal static List<Record> sales = new List<Record> //this list will store records of sales transactions with customers
         {
             new Record(medicines[0], 10, new DateOnly(2023,12,31))
         };
@@ -392,19 +391,19 @@ namespace Pharmacy_Storage_management
         {
             Console.WriteLine("Welcome to the PSMS!");
             bool isAuthenticated = false; // This variable can be used to track authentication status
-        Askagain:
+        Askagain: // if authentication failed
             Console.WriteLine("Please enter your username and password or type 'exit' to quit:");
             Console.Write("> ");
             string login_details = Console.ReadLine();
             if (login_details == "exit") { }
             else
             {
-                string[] parts = login_details.Trim().Split((char[]?)null, 2, StringSplitOptions.RemoveEmptyEntries);
+                string[] parts = login_details.Trim().Split((char[]?)null, 2, StringSplitOptions.RemoveEmptyEntries); // split username and password && Trim() == remove spaces
                 if (parts.Length < 2)
                 {
                     Console.Clear();
                     Console.WriteLine("Error: enter both username and passwrod");
-                    goto Askagain;
+                    goto Askagain; // return from Askagain
                 }
                 else
                 {
@@ -420,7 +419,7 @@ namespace Pharmacy_Storage_management
                                 break;
                             }
                         }
-                        if (i == usernames.Count - 1)
+                        if (i == usernames.Count - 1) // username password not on list
                         {
                             Console.Clear();
                             Console.WriteLine("username or password is incorrect. Please try again");
@@ -431,7 +430,7 @@ namespace Pharmacy_Storage_management
             }
             Console.Clear();
             while (isAuthenticated)
-            {
+            {   // print options on program
                 Console.WriteLine("Please choose an option:");
                 Console.WriteLine("1. View storage");
                 Console.WriteLine("2. Medicine and supplier management");
@@ -447,8 +446,8 @@ namespace Pharmacy_Storage_management
                     case "1":
                         // Logic to view storage
                         Console.Clear();
-                        Console.WriteLine("Viewing storage...");
-                        for (int i = 0; i < medicines.Count; i++)
+                        Console.WriteLine("Viewing storage..."); 
+                        for (int i = 0; i < medicines.Count; i++) 
                         {
                             if (medicines[i].IsExpired())
                             {
@@ -482,7 +481,7 @@ namespace Pharmacy_Storage_management
                         // Logic for medicine and supplier management
                         Console.Clear();
                         while (true)
-                        {
+                        {    // options 
                             Console.WriteLine("-Medicine and supplier management-");
                             Console.WriteLine("Please choose an option:");
                             Console.WriteLine("1. Add a new medicine");
@@ -518,7 +517,7 @@ namespace Pharmacy_Storage_management
                                     int newMedicineStockThreshold = int.Parse(Console.ReadLine());
                                     Console.WriteLine("Is this medicine a prescription medicine? (y/n)");
                                     string isPrescription = Console.ReadLine();
-                                    if (isPrescription.ToLower() == "y")
+                                    if (isPrescription.ToLower() == "y") //   ToLower() >>>>> change answer to small
                                     {
                                         PrescriptionMedicine newPrescriptionMedicine = new PrescriptionMedicine(name, selectedCategory, newMedicinePrice, newMedicineExpiryDate, newMedicineSupplier.GetCompanyName());
                                         medicines.Add(newPrescriptionMedicine);
@@ -577,8 +576,8 @@ namespace Pharmacy_Storage_management
                                                     case "1":
                                                         Console.Clear();
                                                         Console.Write("Enter new name: ");
-                                                        string newName = Console.ReadLine();
-                                                        selectedMedicine.SetName(newName);
+                                                        string newName = Console.ReadLine(); // store answer in newNama
+                                                        selectedMedicine.SetName(newName); // updare name of selectedMedicine
                                                         Console.WriteLine("Name updated successfully!");
                                                         Console.WriteLine("Press enter to continue...");
                                                         Console.ReadLine();
@@ -624,7 +623,7 @@ namespace Pharmacy_Storage_management
                                                         Console.Clear();
                                                         Console.Write("Enter new minimum threshold: ");
                                                         int newMinThreshold = int.Parse(Console.ReadLine());
-                                                        StockRecord stockRecord = stockRecords.Find(sr => sr.GetMedicine() == selectedMedicine);
+                                                        StockRecord stockRecord = stockRecords.Find(sr => sr.GetMedicine() == selectedMedicine); // search in StockRecord for stock of selected medicine
                                                         if (stockRecord != null)
                                                         {
                                                             stockRecord.SetMinThreshold(newMinThreshold);
@@ -700,10 +699,10 @@ namespace Pharmacy_Storage_management
                                         {
                                             if (medicines[j].Getcompanyname() == suppliers[i].GetCompanyName())
                                             {
-                                                SB.Append(medicines[j].GetName() + ", ");
+                                                SB.Append(medicines[j].GetName() + ", ");       // add medicine with its supplier
                                             }
                                         }
-                                        Console.WriteLine("Medicines supplied: " + SB.ToString().TrimEnd(',', ' '));
+                                        Console.WriteLine("Medicines supplied: " + SB.ToString().TrimEnd(',', ' ')); // TrimEnd() >>> remove "," and spaces
                                         Console.WriteLine("==========================================");
                                     }
                                     Console.WriteLine("Press enter to return to main menu");
@@ -877,14 +876,14 @@ namespace Pharmacy_Storage_management
                             Console.WriteLine("Or type 'B' to go back to the main menu.");
                             Console.Write("> ");
                             string searchName = Console.ReadLine();
-                            if (searchName.ToUpper() == "B") { Console.Clear(); break; }
-                            Medicine foundMedicine = medicines.Find(m => m.GetName().Equals(searchName, StringComparison.OrdinalIgnoreCase));
+                            if (searchName.ToUpper() == "B") { Console.Clear(); break; } // bach to main menu
+                            Medicine foundMedicine = medicines.Find(m => m.GetName().Equals(searchName, StringComparison.OrdinalIgnoreCase)); //find medicine in medicine list && OrdinalIgnoreCase >>> ignore uppercase lowercase char 
                             if (foundMedicine != null)
                             {
                                 Console.Clear();
                                 Console.WriteLine($"Medicine found: {foundMedicine.GetName()}");
-                                foundMedicine.DisplayInfo();
-                                StockRecord stockRecord = stockRecords.Find(sr => sr.GetMedicine() == foundMedicine);
+                                foundMedicine.DisplayInfo(); // if medicine is found >> print all info about it 
+                                StockRecord stockRecord = stockRecords.Find(sr => sr.GetMedicine() == foundMedicine); 
                                 if (stockRecord != null)
                                 {
                                     stockRecord.Displayinfo();
@@ -1000,7 +999,7 @@ namespace Pharmacy_Storage_management
                                                                 Console.WriteLine($"Adding a transaction for {selectedMedicine.GetName()}...");
                                                                 Console.Write("Enter quantity: ");
                                                                 int quantity = int.Parse(Console.ReadLine());
-                                                                DateOnly date = DateOnly.FromDateTime(DateTime.Now);
+                                                                DateOnly date = DateOnly.FromDateTime(DateTime.Now); // add date of today in date 
                                                                 Record newTransaction = new Record(selectedMedicine, quantity, date);
                                                                 Supplier_Record supplierRecord = supplierRecords.Find(sr => sr.GetSupplier() == selectedSupplier);
                                                                 if (supplierRecord != null)
@@ -1008,19 +1007,19 @@ namespace Pharmacy_Storage_management
                                                                     supplierRecord.AddTransaction(newTransaction);
                                                                     Console.WriteLine("Transaction added successfully!");
                                                                     int index = stockRecords.FindIndex(sr => sr.GetMedicine() == selectedMedicine);
-                                                                    stockRecords[index].SetQuantity(stockRecords[index].GetQuantity() + quantity);
+                                                                    stockRecords[index].SetQuantity(stockRecords[index].GetQuantity() + quantity); // add new quantity to old one
                                                                     Console.WriteLine($"Updated stock for {selectedMedicine.GetName()}: {stockRecords[index].GetQuantity()}");
                                                                     Console.WriteLine("Press enter to continue...");
                                                                     Console.ReadLine();
                                                                     Console.Clear();
                                                                 }
-                                                                else
+                                                                else // no transaction for supplier
                                                                 {
                                                                     Supplier_Record newSupplierRecord = new Supplier_Record(selectedSupplier, new List<Record> { newTransaction });
                                                                     supplierRecords.Add(newSupplierRecord);
                                                                     Console.WriteLine("Transaction added successfully!");
                                                                     int index = stockRecords.FindIndex(sr => sr.GetMedicine() == selectedMedicine);
-                                                                    stockRecords[index].SetQuantity(stockRecords[index].GetQuantity() + quantity);
+                                                                    stockRecords[index].SetQuantity(stockRecords[index].GetQuantity() + quantity); // add new quantity to old one
                                                                     Console.WriteLine($"Updated stock for {selectedMedicine.GetName()}: {stockRecords[index].GetQuantity()}");
                                                                     Console.WriteLine("Press enter to continue...");
                                                                     Console.ReadLine();
@@ -1079,12 +1078,12 @@ namespace Pharmacy_Storage_management
                                                         Console.Write("Enter quantity: ");
                                                         int quantity = int.Parse(Console.ReadLine());
                                                         DateOnly date = DateOnly.FromDateTime(DateTime.Now);
-                                                        Record newSalesTransaction = new Record(selectedMedicine, quantity, date);
-                                                        int index = stockRecords.FindIndex(sr => sr.GetMedicine() == selectedMedicine);
-                                                        if ((stockRecords[index].GetQuantity() - quantity) >= 0)
+                                                        Record newSalesTransaction = new Record(selectedMedicine, quantity, date); // creatr a new transactio without store it in sales list 
+                                                        int index = stockRecords.FindIndex(sr => sr.GetMedicine() == selectedMedicine); //store stock record for medicine in index 
+                                                        if ((stockRecords[index].GetQuantity() - quantity) >= 0) // medicine in stock
                                                         {
                                                             stockRecords[index].SetQuantity(stockRecords[index].GetQuantity() - quantity);
-                                                            sales.Add(newSalesTransaction);
+                                                            sales.Add(newSalesTransaction); // add this transaction to sales list
                                                             Console.WriteLine("Sales transaction added successfully!");
                                                             Console.WriteLine($"Updated stock for {selectedMedicine.GetName()}: {stockRecords[index].GetQuantity()}");
                                                             Console.WriteLine("Press enter to continue...");
@@ -1141,7 +1140,7 @@ namespace Pharmacy_Storage_management
                             {
                                 break;
                             }
-                            if (usernames.Contains(newUsername))
+                            if (usernames.Contains(newUsername)) // Contains() >>> check if variable already exists
                             {
                                 Console.WriteLine("Username already exists. Please try again.");
                                 continue;
@@ -1164,7 +1163,7 @@ namespace Pharmacy_Storage_management
                         goto Askagain;
                     case "7":
                         isAuthenticated = false; // Exit the loop and end the program
-                        Console.WriteLine("Exiting the application. انطر ابلكاش");
+                        Console.WriteLine("Exiting the application. ");
                         break;
                     default:
                         Console.Clear();
